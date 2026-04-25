@@ -40,6 +40,31 @@
       background-color: #126782;
     }
 
+    .selected {
+      background-color: #126782 !important;
+      transform: scale(1.05);
+    }
+
+    .review {
+      background: white;
+      width: 80%;
+      margin: 10px auto;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: left;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    .correctText {
+      color: #2a9d8f;
+      font-weight: bold;
+    }
+
+    .wrongText {
+      color: #e63946;
+      font-weight: bold;
+    }
+
     #result {
       font-size: 20px;
       margin-top: 20px;
@@ -50,7 +75,7 @@
 
 <body>
 
-<h2>🐍 Python Basics Quiz (Level 1)</h2>
+<h2>🐍 Python Basics Quiz</h2>
 
 <div id="quiz"></div>
 
@@ -58,83 +83,98 @@
 <button onclick="restart()">Restart 🔄</button>
 
 <div id="result"></div>
+<div id="review"></div>
 
 <script>
 const questions = [
   {
     q: "What does print(2 + 2) output?",
     options: ["4", "22", "Error"],
-    answer: 0
+    answer: 0,
+    explanation: "2 + 2 is normal addition in Python."
   },
   {
     q: "Which is a valid variable name?",
     options: ["1name", "my_name", "my-name"],
-    answer: 1
+    answer: 1,
+    explanation: "Variables cannot start with numbers or use hyphens."
   },
   {
     q: "What type is 3.14?",
     options: ["int", "float", "string"],
-    answer: 1
+    answer: 1,
+    explanation: "Decimals are float values in Python."
   },
   {
-    q: "What symbol is used for comments in Python?",
+    q: "What symbol is used for comments?",
     options: ["//", "#", "<!-- -->"],
-    answer: 1
+    answer: 1,
+    explanation: "Python uses # for comments."
   },
   {
     q: "What does len('hello') return?",
     options: ["4", "5", "6"],
-    answer: 1
+    answer: 1,
+    explanation: "There are 5 letters in 'hello'."
   },
   {
-    q: "Which is a list in Python?",
+    q: "Which is a list?",
     options: ["(1,2)", "[1,2]", "{1,2}"],
-    answer: 1
+    answer: 1,
+    explanation: "Lists use square brackets []."
   },
   {
     q: "What keyword defines a function?",
     options: ["func", "define", "def"],
-    answer: 2
+    answer: 2,
+    explanation: "'def' is used to define functions."
   },
   {
     q: "What does 5 // 2 return?",
     options: ["2.5", "2", "3"],
-    answer: 1
+    answer: 1,
+    explanation: "// performs floor division."
   },
   {
     q: "What is type('hello')?",
     options: ["int", "float", "str"],
-    answer: 2
+    answer: 2,
+    explanation: "'hello' is a string (str)."
   },
   {
     q: "Which is correct if statement?",
     options: ["if x = 5:", "if x == 5:", "if x then 5:"],
-    answer: 1
+    answer: 1,
+    explanation: "Comparison uses == not =."
   },
   {
     q: "What does range(3) produce?",
     options: ["0,1,2", "1,2,3", "0,1,2,3"],
-    answer: 0
+    answer: 0,
+    explanation: "range(3) starts from 0."
   },
   {
-    q: "What is used to store multiple values?",
+    q: "What stores multiple values?",
     options: ["variables", "lists", "operators"],
-    answer: 1
+    answer: 1,
+    explanation: "Lists store multiple values."
   }
 ];
 
+let selectedAnswers = {};
 let score = 0;
-let answered = {};
 
 function loadQuiz() {
   let quizDiv = document.getElementById("quiz");
 
-  questions.forEach((item, index) => {
+  questions.forEach((item, qIndex) => {
     let html = `<div class="question">
-      <p>${index + 1}. ${item.q}</p>`;
+      <p>${qIndex + 1}. ${item.q}</p>`;
 
     item.options.forEach((opt, i) => {
-      html += `<button onclick="answer(${index}, ${i})">${opt}</button>`;
+      html += `<button onclick="selectAnswer(${qIndex}, ${i}, this)">
+        ${opt}
+      </button>`;
     });
 
     html += `</div>`;
@@ -142,25 +182,55 @@ function loadQuiz() {
   });
 }
 
-function answer(qIndex, optionIndex) {
-  if (answered[qIndex]) return;
+function selectAnswer(qIndex, optionIndex, btn) {
+  let buttons = document.querySelectorAll(`#quiz .question:nth-child(${qIndex + 1}) button`);
 
-  if (optionIndex === questions[qIndex].answer) {
-    score++;
-  }
+  buttons.forEach(b => b.classList.remove("selected"));
 
-  answered[qIndex] = true;
+  btn.classList.add("selected");
+
+  selectedAnswers[qIndex] = optionIndex;
 }
 
 function showScore() {
+  score = 0;
+  let reviewHTML = "";
+
+  questions.forEach((q, i) => {
+    let userAnswer = selectedAnswers[i];
+    let correct = q.answer;
+
+    let isCorrect = userAnswer === correct;
+
+    if (isCorrect) score++;
+
+    reviewHTML += `
+      <div class="review">
+        <b>${i + 1}. ${q.q}</b><br><br>
+
+        Your answer: 
+        <span class="${isCorrect ? "correctText" : "wrongText"}">
+          ${q.options[userAnswer] || "No answer selected"}
+        </span><br>
+
+        Correct answer: <b>${q.options[correct]}</b><br><br>
+
+        💡 ${q.explanation}
+      </div>
+    `;
+  });
+
   document.getElementById("result").innerText =
     `You scored ${score} / ${questions.length} 🎯`;
+
+  document.getElementById("review").innerHTML = reviewHTML;
 }
 
 function restart() {
+  selectedAnswers = {};
   score = 0;
-  answered = {};
   document.getElementById("quiz").innerHTML = "";
+  document.getElementById("review").innerHTML = "";
   document.getElementById("result").innerText = "";
   loadQuiz();
 }
