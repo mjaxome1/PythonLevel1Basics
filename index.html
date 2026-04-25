@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Python Basics Quiz</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(to bottom right, #dff6ff, #bde0fe);
+      color: #023047;
+    }
+
+    h2 {
+      font-size: 28px;
+    }
+
+    .question {
+      background: white;
+      padding: 15px;
+      margin: 15px auto;
+      width: 80%;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      text-align: left;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 10px;
+      background-color: #219ebc;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #126782;
+    }
+
+    #result {
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🐍 Python Basics Quiz (Level 1)</h2>
+
+<div id="quiz"></div>
+
+<button onclick="showScore()">Check Score 📊</button>
+<button onclick="restart()">Restart 🔄</button>
+
+<div id="result"></div>
+
+<script>
+const questions = [
+  {
+    q: "What does print(2 + 2) output?",
+    options: ["4", "22", "Error"],
+    answer: 0
+  },
+  {
+    q: "Which is a valid variable name?",
+    options: ["1name", "my_name", "my-name"],
+    answer: 1
+  },
+  {
+    q: "What type is 3.14?",
+    options: ["int", "float", "string"],
+    answer: 1
+  },
+  {
+    q: "What symbol is used for comments in Python?",
+    options: ["//", "#", "<!-- -->"],
+    answer: 1
+  },
+  {
+    q: "What does len('hello') return?",
+    options: ["4", "5", "6"],
+    answer: 1
+  },
+  {
+    q: "Which is a list in Python?",
+    options: ["(1,2)", "[1,2]", "{1,2}"],
+    answer: 1
+  },
+  {
+    q: "What keyword defines a function?",
+    options: ["func", "define", "def"],
+    answer: 2
+  },
+  {
+    q: "What does 5 // 2 return?",
+    options: ["2.5", "2", "3"],
+    answer: 1
+  },
+  {
+    q: "What is type('hello')?",
+    options: ["int", "float", "str"],
+    answer: 2
+  },
+  {
+    q: "Which is correct if statement?",
+    options: ["if x = 5:", "if x == 5:", "if x then 5:"],
+    answer: 1
+  },
+  {
+    q: "What does range(3) produce?",
+    options: ["0,1,2", "1,2,3", "0,1,2,3"],
+    answer: 0
+  },
+  {
+    q: "What is used to store multiple values?",
+    options: ["variables", "lists", "operators"],
+    answer: 1
+  }
+];
+
+let score = 0;
+let answered = {};
+
+function loadQuiz() {
+  let quizDiv = document.getElementById("quiz");
+
+  questions.forEach((item, index) => {
+    let html = `<div class="question">
+      <p>${index + 1}. ${item.q}</p>`;
+
+    item.options.forEach((opt, i) => {
+      html += `<button onclick="answer(${index}, ${i})">${opt}</button>`;
+    });
+
+    html += `</div>`;
+    quizDiv.innerHTML += html;
+  });
+}
+
+function answer(qIndex, optionIndex) {
+  if (answered[qIndex]) return;
+
+  if (optionIndex === questions[qIndex].answer) {
+    score++;
+  }
+
+  answered[qIndex] = true;
+}
+
+function showScore() {
+  document.getElementById("result").innerText =
+    `You scored ${score} / ${questions.length} 🎯`;
+}
+
+function restart() {
+  score = 0;
+  answered = {};
+  document.getElementById("quiz").innerHTML = "";
+  document.getElementById("result").innerText = "";
+  loadQuiz();
+}
+
+loadQuiz();
+</script>
+
+</body>
+</html>
